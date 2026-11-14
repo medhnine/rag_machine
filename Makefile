@@ -5,6 +5,7 @@ SECOND_DATASET ?= data/datasets/AnsweredQuestions/dataset_docs_public.json
 K ?= 5
 
 SAVE_DIRECTORY ?= data/output/search_results/UnansweredQuestions
+SAVE_DIRECTORY2 ?= data/output/semantic
 STUDENT_SEARCH_RESULTS_PATH ?= data/output/search_results/UnansweredQuestions/dataset_docs_public.json
 SAVE ?= data/output/search_results_and_answer/UnansweredQuestions
 
@@ -25,6 +26,9 @@ search:
 
 search_dataset:
 	uv run python3 -m src search_dataset --dataset_path $(DATASET_PATH) --k $(K) --save_directory $(SAVE_DIRECTORY) 
+
+semantic_dataset_search:
+	uv run python3 -m src semantic_dataset_search --dataset_path $(DATASET_PATH) --k $(K) --save_directory $(SAVE_DIRECTORY2) 
 
 answer_dataset:
 	uv run python3 -m src answer_dataset --student_search_results_path $(STUDENT_SEARCH_RESULTS_PATH) --save_directory $(SAVE)
