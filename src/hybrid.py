@@ -1,0 +1,94 @@
+from src.semantic import SemanticRetriever
+from src.retriever import query_search
+
+
+class HybridRetriever:
+    def __init__(self):
+        self.semantic = SemanticRetriever()
+
+
+    def search(self, query: str, k: int = 5, candidate_k: int = 20):
+        bm25_results = query_search(
+            query=query,
+            k=candidate_k,
+            id="hubrid",
+            retriver=self.semantic.retriever
+        )
+
+        bm25_sources = bm25_results.retrieved_sources
+
+        semantic_sources = self.semantic.semantic_search(query, candidate_k)
+
+        hybrid_sources = rrf_fusion(
+            bm25_sources,
+            semantic_sources,
+            candidate_k
+        )
+        return hybrid_sources
+
+def rrf_fusion(bm25_sources, semantic_sources, k=5):
+    if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
+        raise ValueError("k must be a positive integer")
+    scores = {}
+    sources_by_key = {}
+    for rank, source in enumerate(bm25_sources, start=1):
+        key = (
+            source.file_path,
+            source.first_character_index,
+            source.last_character_index
+        )
+        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank) 
+        sources_by_key[key] = source
+
+    for rank, source in enumerate(semantic_sources, start=1):
+        key = (
+            source.file_path,
+            source.first_character_index,
+            source.last_character_index
+        )
+        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank) 
+        sources_by_key[key] = source
+
+    scores = sorted(scores, key=lambda key: scores[key], reverse=True)
+    ranked_result = []
+    for source in scores[:k]:
+        ranked_result.append(sources_by_key[source])
+    return(ranked_result)
+
+retriever = HybridRetriever()
+
+results = retriever.search(
+    query="How does PagedAttention manage GPU memory?",
+    k=5,
+    candidate_k=20
+)
+
+for rank, source in enumerate(results, start=1):
+    print(
+        rank,
+        source.file_path,
+        source.first_character_index,
+        source.last_character_index
+    )
+
+
+# class A:
+#     def __init__(self, file_path, first_character_index, last_character_index):
+#         self.file_path = file_path
+#         self.first_character_index = first_character_index
+#         self.last_character_index = last_character_index
+# K0 = A("data/raw/A", 4, 66)
+# K1 = A("data/raw/B", 46, 66)
+# K2 = A("data/raw/C", 466, 66)
+# K3 = A("data/raw/D", 43, 66)
+# K4 = A("data/raw/E", 42, 66)
+# K5 = A("data/raw/F", 41, 66)
+
+# result = rrf_fusion(
+#     [K0, K1, K2],  # BM25: A, B, C
+#     [K2, K0, K5],  # Semantic: C, A, F
+#     k=3
+# )
+
+# for source in result:
+#     print(source.file_path)
