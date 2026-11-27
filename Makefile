@@ -3,11 +3,14 @@ QUERY ?= vllm uses
 DATASET_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_public.json
 SECOND_DATASET ?= data/datasets/AnsweredQuestions/dataset_docs_public.json
 K ?= 5
+CANDIDATE_K ?= 20
+
 
 SAVE_DIRECTORY ?= data/output/search_results/UnansweredQuestions
 SAVE_DIRECTORY2 ?= data/output/semantic
 STUDENT_SEARCH_RESULTS_PATH ?= data/output/search_results/UnansweredQuestions/dataset_docs_public.json
 SAVE ?= data/output/search_results_and_answer/UnansweredQuestions
+HYBRID_SAVE_DIRECTORY ?= data/output/hybrid
 
 install:
 	uv sync
@@ -39,6 +42,12 @@ answer:
 evaluate:
 	uv run python3 -m src evaluate --student_search_results_path $(STUDENT_SEARCH_RESULTS_PATH) --dataset_path $(SECOND_DATASET)
 
+hybrid_dataset_search:
+	uv run python3 -m src hybrid_dataset_search \
+		--dataset_path $(DATASET_PATH) \
+		--k $(K) \
+		--candidate_k $(CANDIDATE_K) \
+		--save_directory $(HYBRID_SAVE_DIRECTORY)
 
 lint:
 	uv run flake8 .

@@ -77,7 +77,7 @@ def semantic_encode(data, model):
     embeddings =  model.encode(
         data,
         batch_size=32,
-        show_progress_bar=True,
+        show_progress_bar=False,
         normalize_embeddings=True,
         convert_to_numpy=True
     )
