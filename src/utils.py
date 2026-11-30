@@ -1,9 +1,24 @@
 import json
+import hashlib
 from pathlib import Path
 from typing import Any
 
 
 from pydantic import BaseModel
+
+
+def corpus_fingerprint(corpus):
+    data = json.dumps(
+        corpus,
+        sort_keys=True,
+        ensure_ascii=False
+    )
+
+    hashed = hashlib.sha256(
+        data.encode("utf-8")
+    ).hexdigest()
+
+    return hashed
 
 
 def read_json_file(path: str | Path) -> dict[str, Any]:

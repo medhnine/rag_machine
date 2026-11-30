@@ -3,7 +3,7 @@ from src.retriever import results_manger
 from pathlib import Path
 
 from src.models import RagDataset, MinimalSearchResults, StudentSearchResults
-from src.utils import json_save, read_json_file
+from src.utils import json_save, read_json_file, corpus_fingerprint
 
 import numpy as np
 import bm25s
@@ -16,6 +16,17 @@ class SemanticRetriever:
         )
 
         self.corpus = self.retriever.corpus
+
+        semantic_dir = Path("data/processed/semantic")
+        saved_hash = (semantic_dir / "corpus.sha256"
+        ).read_text(encoding="utf-8").strip()
+
+        current_hash = corpus_fingerprint(self.corpus)
+
+        if saved_hash != current_hash:
+            raise ValueError(
+                "BM25 corpus has changed. Run 'make semantic_index' again."
+            )
 
         self.embeddings = np.load("data/processed/semantic/embeddings.npy")
 
@@ -77,7 +88,7 @@ def semantic_encode(data, model):
     embeddings =  model.encode(
         data,
         batch_size=32,
-        show_progress_bar=False,
+        show_progress_bar=True,
         normalize_embeddings=True,
         convert_to_numpy=True
     )
@@ -85,7 +96,7 @@ def semantic_encode(data, model):
 
 def semantic_embedding():
     retriver = bm25s.BM25.load("data/processed/index", load_corpus=True)
-    texts= []
+    texts = []
     for chunk in retriver.corpus:
         texts.append(chunk["text"])
     model = SentenceTransformer(
@@ -95,16 +106,25 @@ def semantic_embedding():
     embeddings = semantic_encode(texts, model)
     output_dir = Path("data/processed/semantic")
     output_dir.mkdir(parents=True, exist_ok=True)
-    np.save(output_dir / "embeddings.npy", embeddings)
-    embedded_result = np.load("data/processed/semantic/embeddings.npy")
-    if embedded_result.shape[0] != len(texts):
+    
+    if embeddings.shape != (len(texts), 384):
         raise ValueError("incomplete embedding index")
+    
+    np.save(output_dir / "embeddings.npy", embeddings)
+
+    hashed = corpus_fingerprint(retriver.corpus)
+    (output_dir / "corpus.sha256").write_text(
+        hashed,
+        encoding="utf-8"
+    )
+
     print(embedded_result.shape)
     print(embedded_result.dtype)
     print(f"{embedded_result.shape[0]} == {len(texts)}")
     print(embedded_result.shape[1])
     assert embedded_result.shape[0] == len(texts)
     assert embedded_result.shape[1] == 384
+
 
 # def semantic_search(query, k):
 #     embeddings = np.load("data/processed/semantic/embeddings.npy")

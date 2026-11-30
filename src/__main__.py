@@ -5,7 +5,7 @@ from src.evaluator import evaluate
 from src.indexer import index
 from src.retriever import search, search_dataset
 from src.generator import answer, answer_dataset
-from src.semantic import SemanticRetriever, semantic_dataset_search
+from src.semantic import SemanticRetriever, semantic_dataset_search, semantic_embedding
 from src.hybrid import hybrid_dataset_search
 
 
@@ -14,6 +14,7 @@ if __name__ == "__main__":
         fire.Fire(
             {
                 "index": index,
+                "semantic_index": semantic_embedding,
                 "search": search,
                 "search_dataset": search_dataset,
                 "semantic_dataset_search": semantic_dataset_search,
