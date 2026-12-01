@@ -1,14 +1,21 @@
 from src.semantic import SemanticRetriever
 from src.retriever import query_search
-from src.models import RagDataset, MinimalSearchResults, StudentSearchResults
+from src.models import RagDataset, MinimalSearchResults, StudentSearchResults, MinimalSource
 from src.utils import json_save, read_json_file
+from typing import Sequence
+from pathlib import Path
+
 
 class HybridRetriever:
-    def __init__(self):
+    def __init__(self) -> None:
         self.semantic = SemanticRetriever()
 
-
-    def search(self, query: str, k: int = 5, candidate_k: int = 20):
+    def search(
+        self,
+        query: str,
+        k: int = 5,
+        candidate_k: int = 20
+    ) -> list[MinimalSource]:
         bm25_results = query_search(
             query=query,
             k=candidate_k,
@@ -25,15 +32,16 @@ class HybridRetriever:
             semantic_sources,
             k=k
         )
+
         return hybrid_sources
 
 
 def hybrid_dataset_search(
-    dataset_path,
-    k=5,
-    candidate_k=20,
-    save_directory="data/output/hybrid",
-):
+    dataset_path: str | Path,
+    k: int = 5,
+    candidate_k: int = 20,
+    save_directory: str | Path = "data/output/hybrid",
+) -> None:
     if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
         raise ValueError("k must be a positive integer")
 
@@ -74,21 +82,23 @@ def hybrid_dataset_search(
 
 
 def rrf_fusion(
-    bm25_sources,
-    semantic_sources,
-    k=5
-):
+    bm25_sources: Sequence[MinimalSource],
+    semantic_sources: Sequence[MinimalSource],
+    k: int = 5
+) -> list[MinimalSource]:
     if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
         raise ValueError("k must be a positive integer")
-    scores = {}
-    sources_by_key = {}
+
+    scores: dict[tuple[str, int, int], float] = {}
+    sources_by_key: dict[tuple[str, int, int], MinimalSource] = {}
+
     for rank, source in enumerate(bm25_sources, start=1):
         key = (
             source.file_path,
             source.first_character_index,
             source.last_character_index
         )
-        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank) 
+        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank)
         sources_by_key[key] = source
 
     for rank, source in enumerate(semantic_sources, start=1):
@@ -97,14 +107,22 @@ def rrf_fusion(
             source.first_character_index,
             source.last_character_index
         )
-        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank) 
+        scores[key] = scores.get(key, 0.0) + 1 / (60 + rank)
         sources_by_key[key] = source
 
-    ranked_scores = sorted(scores, key=lambda key: scores[key], reverse=True)
-    ranked_result = []
-    for source in ranked_scores[:k]:
-        ranked_result.append(sources_by_key[source])
-    return(ranked_result)
+    ranked_keys = sorted(
+        scores,
+        key=lambda key: scores[key],
+        reverse=True
+    )
+
+    ranked_result: list[MinimalSource] = []
+
+    for key in ranked_keys[:k]:
+        ranked_result.append(sources_by_key[key])
+
+    return ranked_result
+
 
 # retriever = HybridRetriever()
 

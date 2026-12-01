@@ -1,13 +1,12 @@
 import json
 import hashlib
 from pathlib import Path
-from typing import Any
-
+from typing import Any, Sequence
 
 from pydantic import BaseModel
 
 
-def corpus_fingerprint(corpus):
+def corpus_fingerprint(corpus: Sequence[Any]) -> str:
     data = json.dumps(
         corpus,
         sort_keys=True,

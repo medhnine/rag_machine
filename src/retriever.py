@@ -120,7 +120,7 @@ def search_dataset(
         question = query.question
         sources = query_search(question, k, question_id, retriver)
         MinimalSearchResults_data.append(sources)
-    data = StudentSearchResults(
+    search_results = StudentSearchResults(
         search_results=MinimalSearchResults_data, k=k
     )
-    json_save(dataset_path, data, save_directory)
+    json_save(dataset_path, search_results, save_directory)

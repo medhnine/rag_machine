@@ -5,7 +5,7 @@ from src.evaluator import evaluate
 from src.indexer import index
 from src.retriever import search, search_dataset
 from src.generator import answer, answer_dataset
-from src.semantic import SemanticRetriever, semantic_dataset_search, semantic_embedding
+from src.semantic import semantic_dataset_search, semantic_embedding
 from src.hybrid import hybrid_dataset_search
 
 

@@ -2,14 +2,16 @@ from sentence_transformers import SentenceTransformer
 from src.retriever import results_manger
 from pathlib import Path
 
-from src.models import RagDataset, MinimalSearchResults, StudentSearchResults
+from src.models import RagDataset, MinimalSearchResults
+from src.models import StudentSearchResults, MinimalSource
 from src.utils import json_save, read_json_file, corpus_fingerprint
 
 import numpy as np
 import bm25s
 
+
 class SemanticRetriever:
-    def __init__(self):
+    def __init__(self) -> None:
         self.retriever = bm25s.BM25.load(
             "data/processed/index",
             load_corpus=True
@@ -18,7 +20,8 @@ class SemanticRetriever:
         self.corpus = self.retriever.corpus
 
         semantic_dir = Path("data/processed/semantic")
-        saved_hash = (semantic_dir / "corpus.sha256"
+        saved_hash = (
+            semantic_dir / "corpus.sha256"
         ).read_text(encoding="utf-8").strip()
 
         current_hash = corpus_fingerprint(self.corpus)
@@ -38,7 +41,11 @@ class SemanticRetriever:
         if self.embeddings.shape[0] != len(self.corpus):
             raise ValueError("incomplete embedding index")
 
-    def semantic_search(self, query, k):
+    def semantic_search(
+        self,
+        query: str,
+        k: int
+    ) -> list[MinimalSource]:
         if not isinstance(query, str) or not len(query.strip()):
             raise ValueError("error query must be str and not empty")
         elif not isinstance(k, int) or k <= 0:
@@ -57,7 +64,11 @@ class SemanticRetriever:
         return result
 
 
-def semantic_dataset_search(dataset_path, k, save_directory):
+def semantic_dataset_search(
+    dataset_path: str,
+    k: int,
+    save_directory: str
+) -> None:
     if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
         raise ValueError("k must not be <= 0")
     query_data = RagDataset.model_validate(
@@ -65,7 +76,7 @@ def semantic_dataset_search(dataset_path, k, save_directory):
     )
     ritriever = SemanticRetriever()
     data = query_data.rag_questions
-    minimal_Search_results_data = []
+    minimal_Search_results_data: list[MinimalSearchResults] = []
     for query in data:
         question_id = query.question_id
         question = query.question
@@ -84,8 +95,11 @@ def semantic_dataset_search(dataset_path, k, save_directory):
     json_save(dataset_path, search_results, save_directory)
 
 
-def semantic_encode(data, model):
-    embeddings =  model.encode(
+def semantic_encode(
+    data: str | list[str],
+    model: SentenceTransformer
+) -> np.ndarray:
+    embeddings = model.encode(
         data,
         batch_size=32,
         show_progress_bar=True,
@@ -94,9 +108,10 @@ def semantic_encode(data, model):
     )
     return embeddings
 
-def semantic_embedding():
+
+def semantic_embedding() -> None:
     retriver = bm25s.BM25.load("data/processed/index", load_corpus=True)
-    texts = []
+    texts: list[str] = []
     for chunk in retriver.corpus:
         texts.append(chunk["text"])
     model = SentenceTransformer(
@@ -106,10 +121,10 @@ def semantic_embedding():
     embeddings = semantic_encode(texts, model)
     output_dir = Path("data/processed/semantic")
     output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     if embeddings.shape != (len(texts), 384):
         raise ValueError("incomplete embedding index")
-    
+
     np.save(output_dir / "embeddings.npy", embeddings)
 
     hashed = corpus_fingerprint(retriver.corpus)
@@ -117,13 +132,6 @@ def semantic_embedding():
         hashed,
         encoding="utf-8"
     )
-
-    print(embedded_result.shape)
-    print(embedded_result.dtype)
-    print(f"{embedded_result.shape[0]} == {len(texts)}")
-    print(embedded_result.shape[1])
-    assert embedded_result.shape[0] == len(texts)
-    assert embedded_result.shape[1] == 384
 
 
 # def semantic_search(query, k):
