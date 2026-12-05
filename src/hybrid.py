@@ -1,6 +1,19 @@
+from src.cache import (
+    create_cache_key,
+    cache_exists,
+    cache_load,
+    cache_save,
+)
+from src.models import (
+    RagDataset,
+    MinimalSearchResults,
+    StudentSearchResults,
+    MinimalSource
+)
+
 from src.semantic import SemanticRetriever
 from src.retriever import query_search
-from src.models import RagDataset, MinimalSearchResults, StudentSearchResults, MinimalSource
+
 from src.utils import json_save, read_json_file
 from typing import Sequence
 from pathlib import Path
@@ -10,12 +23,27 @@ class HybridRetriever:
     def __init__(self) -> None:
         self.semantic = SemanticRetriever()
 
+        self.index_hash = Path(
+            "data/processed/semantic/corpus.sha256"
+        ).read_text(encoding="utf-8").strip()
+
+
     def search(
         self,
         query: str,
         k: int = 5,
         candidate_k: int = 20
     ) -> list[MinimalSource]:
+        cache_key = create_cache_key(
+            query=query,
+            k=k,
+            candidate_k=candidate_k,
+            index_hash=self.index_hash
+        )
+
+        if cache_exists(cache_key=cache_key):
+            return cache_load(cache_key=cache_key)
+        
         bm25_results = query_search(
             query=query,
             k=candidate_k,
@@ -32,6 +60,7 @@ class HybridRetriever:
             semantic_sources,
             k=k
         )
+        cache_save(cache_key=cache_key, sources=hybrid_sources)    
 
         return hybrid_sources
 

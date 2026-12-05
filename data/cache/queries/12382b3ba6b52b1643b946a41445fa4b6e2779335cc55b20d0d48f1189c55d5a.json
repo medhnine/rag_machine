@@ -1,0 +1,27 @@
+[
+  {
+    "file_path": "data/raw/vllm-0.10.1/examples/online_serving/retrieval_augmented_generation_with_llamaindex.py",
+    "first_character_index": 0,
+    "last_character_index": 1617
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/vllm/attention/backends/rocm_aiter_mla.py",
+    "first_character_index": 3244,
+    "last_character_index": 3874
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/docs/deployment/frameworks/retrieval_augmented_generation.md",
+    "first_character_index": 0,
+    "last_character_index": 1715
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/vllm/v1/core/kv_cache_manager.py",
+    "first_character_index": 9240,
+    "last_character_index": 10940
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/tests/models/language/pooling/test_gritlm.py",
+    "first_character_index": 3691,
+    "last_character_index": 4796
+  }
+]

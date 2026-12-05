@@ -50,3 +50,17 @@ def cache_save(
         json.dumps(data, indent=2),
         encoding="utf-8"
     )
+
+def cache_load(cache_key: str) -> list[MinimalSource]:
+    cache_path = Path("data/cache/queries") / f"{cache_key}.json"
+
+    data = json.loads(
+        cache_path.read_text(encoding="utf-8")
+    )
+
+    sources = [
+        MinimalSource.model_validate(source)
+        for source in data
+    ]
+
+    return sources
