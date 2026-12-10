@@ -1,3 +1,6 @@
+import bm25s
+
+
 from src.cache import (
     create_cache_key,
     cache_exists,
@@ -14,18 +17,32 @@ from src.models import (
 from src.semantic import SemanticRetriever
 from src.retriever import query_search
 
-from src.utils import json_save, read_json_file
+from src.utils import json_save, read_json_file, corpus_fingerprint
 from typing import Sequence
 from pathlib import Path
 
 
 class HybridRetriever:
     def __init__(self) -> None:
-        self.semantic = SemanticRetriever()
+        bm25_index = bm25s.BM25.load(
+        "data/processed/index",
+        load_corpus=True
+    )
 
         self.index_hash = Path(
-            "data/processed/semantic/corpus.sha256"
-        ).read_text(encoding="utf-8").strip()
+                "data/processed/semantic/corpus.sha256"
+            ).read_text(encoding="utf-8").strip()
+
+        current_hash = corpus_fingerprint(bm25_index.corpus)
+
+        if current_hash != self.index_hash:
+            raise ValueError(
+                "BM25 corpus has changed. Run 'make semantic_index' again."
+            )
+
+        self.semantic: SemanticRetriever | None = None
+
+        
 
 
     def search(
@@ -43,7 +60,10 @@ class HybridRetriever:
 
         if cache_exists(cache_key=cache_key):
             return cache_load(cache_key=cache_key)
-        
+
+        if self.semantic is None:
+            self.semantic = SemanticRetriever()
+
         bm25_results = query_search(
             query=query,
             k=candidate_k,

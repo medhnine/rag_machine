@@ -41,6 +41,7 @@ class SemanticRetriever:
         if self.embeddings.shape[0] != len(self.corpus):
             raise ValueError("incomplete embedding index")
 
+
     def semantic_search(
         self,
         query: str,
@@ -87,6 +88,7 @@ def semantic_dataset_search(
                 question=question,
                 retrieved_sources=sources
             )
+            
         )
     search_results = StudentSearchResults(
         search_results=minimal_Search_results_data,

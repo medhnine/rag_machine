@@ -124,7 +124,10 @@ def evaluate(
         if not isinstance(student_item, MinimalSearchResults):
             raise ValueError("error in evalute")
         question_id = student_item.question_id
+        print(question_id)
+        
         sources = extracted_data.get(question_id)
+        print(sources)
         if sources is None:
             raise ValueError(f"Unknown question id {question_id}")
         retrieved_sources = student_item.retrieved_sources

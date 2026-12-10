@@ -15,7 +15,7 @@
       "is_valid": true
     },
     {
-      "question_id": "cc83c230-099f-4c11-aeab-8c09715c5942",
+      "question_id": "17526382-7764-4120-b5e8-2d3726b8a4da",
       "question": "What command can be used to evaluate the accuracy of a quantized model using lm_eval with vLLM?",
       "answer": "You can use `lm_eval --model vllm --model_args pretrained=\"./path-to-quantized-model\",add_bos_token=true --tasks gsm8k --num_fewshot 5 --limit 250 --batch_size 'auto'` to evaluate quantized models in vLLM, making sure to include the `add_bos_token=True` argument as quantized models can be sensitive to the presence of the BOS token.",
       "sources": [
